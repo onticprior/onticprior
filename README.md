@@ -1,16 +1,24 @@
-## Hi there 👋
+# ONTIC PRIOR Official Website
 
-<!--
-**onticprior/onticprior** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+React + Vite frontend for **ONTIC PRIOR** — configured for automatic deployment to **GitHub Pages** via GitHub Actions.
 
-Here are some ideas to get you started:
+## Connecting the Separate Backend
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+Only the static React frontend is hosted on GitHub Pages. To connect the separately hosted Node.js + SQLite backend (`store/backend`), add a GitHub Actions Repository Variable under **Settings → Secrets and variables → Actions → Variables**:
+
+- `VITE_API_BASE_URL` = `https://<your-deployed-backend-domain>`
+
+Push a commit to `main` (or trigger **Actions → Deploy ONTIC PRIOR Website to GitHub Pages → Run workflow**) to rebuild and publish with the configured API endpoint.
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Production Build (GitHub Pages subpath)
+
+```bash
+VITE_BASE_PATH=/ontic-prior-website/ npm run build
+```
