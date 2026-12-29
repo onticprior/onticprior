@@ -64,7 +64,7 @@ export default function SecurityPage({ siteConfig }) {
           <p>
             Logging out deletes your active session hash on the server immediately and clears your browser session cookie.
             For account, deletion, or privacy inquiries, contact{' '}
-            <strong>{siteConfig?.supportEmail || 'support@onticprior.example'}</strong> or submit a Privacy request on
+            <strong><a href={`mailto:${siteConfig?.supportEmail || 'onticprior@gmail.com'}`} style={{ color: 'var(--cyan-bright)' }}>{siteConfig?.supportEmail || 'onticprior@gmail.com'}</a></strong> or submit a Privacy request on
             the Support page.
           </p>
         </div>

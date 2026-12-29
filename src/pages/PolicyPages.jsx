@@ -52,7 +52,7 @@ export function TermsPage({ siteConfig }) {
             updates.
           </p>
           <h2>6. Contact</h2>
-          <p>Questions: {siteConfig?.supportEmail || 'support@onticprior.example'}.</p>
+          <p>Questions: <a href={`mailto:${siteConfig?.supportEmail || 'onticprior@gmail.com'}`} style={{ color: 'var(--cyan-bright)' }}>{siteConfig?.supportEmail || 'onticprior@gmail.com'}</a>.</p>
         </div>
       </div>
     </section>
@@ -92,7 +92,7 @@ export function PrivacyPolicyPage({ siteConfig }) {
           <h2>4. Your Rights &amp; Contact</h2>
           <p>
             To request account or ticket deletion, email{' '}
-            <strong>{siteConfig?.supportEmail || 'support@onticprior.example'}</strong> from your registered Google email.
+            <strong><a href={`mailto:${siteConfig?.supportEmail || 'onticprior@gmail.com'}`} style={{ color: 'var(--cyan-bright)' }}>{siteConfig?.supportEmail || 'onticprior@gmail.com'}</a></strong> from your registered Google email.
           </p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export function RefundPolicyPage({ siteConfig }) {
           <h2>3. Request Procedure</h2>
           <p>
             Submit a ticket under <strong>Purchase / payment issue</strong> on the Support page or email{' '}
-            <strong>{siteConfig?.supportEmail || 'support@onticprior.example'}</strong> with your registered Google email
+            <strong><a href={`mailto:${siteConfig?.supportEmail || 'onticprior@gmail.com'}`} style={{ color: 'var(--cyan-bright)' }}>{siteConfig?.supportEmail || 'onticprior@gmail.com'}</a></strong> with your registered Google email
             and Razorpay Payment ID. Approved refunds are processed back to the original payment method through Razorpay
             subject to bank/UPI timelines.
           </p>

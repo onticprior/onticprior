@@ -76,6 +76,7 @@ export default function App() {
   const [siteConfig, setSiteConfig] = useState(null);
   const [products, setProducts] = useState(FALLBACK_PRODUCTS);
   const [account, setAccount] = useState(null);
+  const [accountLoaded, setAccountLoaded] = useState(false);
 
   const route = fullPath.split('?')[0] || '/';
   const params = new URLSearchParams(fullPath.split('?')[1] || '');
@@ -89,7 +90,8 @@ export default function App() {
   const refreshAccount = useCallback(() => {
     apiFetch('/api/auth/me')
       .then((d) => setAccount(d))
-      .catch(() => setAccount(null));
+      .catch(() => setAccount(null))
+      .finally(() => setAccountLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -179,7 +181,7 @@ export default function App() {
       );
       break;
     case '/account':
-      content = <AccountPage account={account} navigate={navigate} onLogout={handleLogout} />;
+      content = <AccountPage account={account} accountLoaded={accountLoaded} navigate={navigate} onLogout={handleLogout} />;
       break;
     case '/terms':
       content = <TermsPage siteConfig={siteConfig} />;

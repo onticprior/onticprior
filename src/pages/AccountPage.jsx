@@ -2,9 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { LogOut, Download, Shield, ShoppingBag, Package } from 'lucide-react';
 import { apiFetch, formatDate } from '../api.js';
 
-export default function AccountPage({ account, navigate, onLogout }) {
+export default function AccountPage({ account, accountLoaded = true, navigate, onLogout }) {
   const user = account?.user;
   const [adminOverview, setAdminOverview] = useState(null);
+
+  useEffect(() => {
+    if (accountLoaded && !user) {
+      navigate('/login?returnTo=/account');
+    }
+  }, [accountLoaded, user, navigate]);
 
   useEffect(() => {
     if (user?.isAdmin) {
@@ -12,8 +18,17 @@ export default function AccountPage({ account, navigate, onLogout }) {
     }
   }, [user?.isAdmin]);
 
+  if (!accountLoaded) {
+    return (
+      <section className="section fade-in">
+        <div className="container" style={{ maxWidth: 640, textAlign: 'center', color: 'var(--text-dim)' }}>
+          Verifying your session…
+        </div>
+      </section>
+    );
+  }
+
   if (!user) {
-    navigate('/login?returnTo=/account');
     return null;
   }
 

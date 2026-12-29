@@ -46,7 +46,11 @@ export default function SupportPage({ siteConfig, account }) {
           <div className="feature-icon-box"><Mail size={22} /></div>
           <div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>Configured Support Email</div>
-            <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>{siteConfig?.supportEmail || 'support@onticprior.example'}</div>
+            <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>
+              <a href={`mailto:${siteConfig?.supportEmail || 'onticprior@gmail.com'}`} style={{ color: 'var(--cyan-bright)' }}>
+                {siteConfig?.supportEmail || 'onticprior@gmail.com'}
+              </a>
+            </div>
           </div>
         </div>
 

@@ -56,7 +56,7 @@ export default function Footer({ navigate, siteConfig }) {
           <span>
             © {new Date().getFullYear()} {siteConfig?.businessName || 'ONTIC PRIOR'} · {siteConfig?.businessLegalName || '[Your Registered Business Name]'}
           </span>
-          <span>Support: {siteConfig?.supportEmail || 'support@onticprior.example'}</span>
+          <span>Support: {siteConfig?.supportEmail || 'onticprior@gmail.com'}</span>
         </div>
       </div>
     </footer>
