@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, Smartphone, CheckCircle2, Lock, RefreshCw, ShieldAlert } from 'lucide-react';
 import { apiFetch, formatBytes, formatDate } from '../api.js';
 
-export default function DownloadCenterPage({ account, navigate, onRefreshAccount }) {
+export default function DownloadCenterPage({ account, accountLoaded = true, navigate, onRefreshAccount }) {
   const user = account?.user;
   const hasAndroid = account?.entitlements?.some((e) => e.productId === 'android' && e.status === 'active');
 
@@ -46,6 +46,16 @@ export default function DownloadCenterPage({ account, navigate, onRefreshAccount
     }
   };
 
+  if (!accountLoaded) {
+    return (
+      <section className="section fade-in">
+        <div className="container" style={{ maxWidth: 620, textAlign: 'center', color: 'var(--text-dim)' }}>
+          Verifying your session…
+        </div>
+      </section>
+    );
+  }
+
   if (!user) {
     return (
       <section className="section fade-in">
@@ -54,10 +64,10 @@ export default function DownloadCenterPage({ account, navigate, onRefreshAccount
             <Lock size={38} color="#38e8ff" style={{ marginBottom: 14 }} />
             <h1 style={{ fontSize: '2rem', marginBottom: 10 }}>Download Center</h1>
             <p style={{ color: 'var(--text-dim)', marginBottom: 24 }}>
-              Sign in with Google to verify your purchase entitlement and download the verified universal APK.
+              Sign in to verify your purchase entitlement and download the verified universal APK.
             </p>
             <button type="button" className="btn-primary" onClick={() => navigate('/login?returnTo=/download')}>
-              Continue with Google
+              Sign In to Access Downloads
             </button>
           </div>
         </div>

@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import AuthLayout, { GoogleGIcon } from '../components/AuthLayout.jsx';
 import { apiFetch, apiUrl } from '../api.js';
 
-export default function RegisterPage({ siteConfig, navigate, onAccountUpdated, returnTo = '/account' }) {
+export default function RegisterPage({
+  siteConfig,
+  account,
+  accountLoaded = true,
+  navigate,
+  onAccountUpdated,
+  returnTo = '/download',
+}) {
+  const user = account?.user;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,8 +21,19 @@ export default function RegisterPage({ siteConfig, navigate, onAccountUpdated, r
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const safeReturn = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/account';
+  const safeReturn =
+    returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') &&
+    !['/login', '/register', '/forgot-password', '/account', '/'].includes(returnTo.split('?')[0])
+      ? returnTo
+      : '/download';
   const googleEnabled = Boolean(siteConfig?.authProviders?.google?.enabled);
+
+  // Route guard: never show Create Account to an already-authenticated user.
+  useEffect(() => {
+    if (accountLoaded && user) {
+      navigate(safeReturn, { replace: true });
+    }
+  }, [accountLoaded, user, safeReturn, navigate]);
 
   const startGoogle = () => {
     window.location.href = apiUrl(`/api/auth/google/start?returnTo=${encodeURIComponent(safeReturn)}`);
@@ -49,7 +68,7 @@ export default function RegisterPage({ siteConfig, navigate, onAccountUpdated, r
 
     setBusy(true);
     try {
-      const data = await apiFetch('/api/auth/register', {
+      await apiFetch('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({
           name: cleanName,
@@ -58,14 +77,40 @@ export default function RegisterPage({ siteConfig, navigate, onAccountUpdated, r
           confirmPassword,
         }),
       });
-      onAccountUpdated?.(data);
-      navigate(safeReturn);
+      // Confirm the backend session cookie persisted before redirecting to Download Center.
+      let verified;
+      try {
+        verified = await apiFetch('/api/auth/me');
+      } catch {
+        throw new Error(
+          'Your account was created, but your browser blocked the cross-origin session cookie. Please allow cookies for this site or try Chrome/Edge and then sign in.',
+        );
+      }
+      if (!verified?.user) {
+        throw new Error('Account created, but session could not be verified. Please sign in.');
+      }
+      onAccountUpdated?.(verified);
+      navigate(safeReturn, { replace: true });
     } catch (err) {
       setError(err.message || 'Could not create your account. Please try again.');
     } finally {
       setBusy(false);
     }
   };
+
+  if (!accountLoaded) {
+    return (
+      <AuthLayout>
+        <p style={{ color: 'var(--text-dim)', margin: '18px 0', textAlign: 'center' }}>
+          Checking your session…
+        </p>
+      </AuthLayout>
+    );
+  }
+
+  if (user) {
+    return null;
+  }
 
   return (
     <AuthLayout subtitle="Create your ONTIC PRIOR account to manage your one-time Android purchase and downloads securely.">

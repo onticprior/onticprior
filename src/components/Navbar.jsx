@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Cpu, ShoppingBag, HelpCircle, User, Menu, X } from 'lucide-react';
+import { Home, Cpu, ShoppingBag, HelpCircle, User, Menu, X, Download } from 'lucide-react';
 import BrandLogo from './BrandLogo.jsx';
 
 const DESKTOP_LINKS = [
@@ -11,9 +11,10 @@ const DESKTOP_LINKS = [
   { path: '/support', label: 'Support' },
 ];
 
-export default function Navbar({ route, navigate, account }) {
+export default function Navbar({ route, navigate, account, accountLoaded = true }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const user = account?.user;
+  const hasAndroid = account?.entitlements?.some((e) => e.productId === 'android' && e.status === 'active');
 
   const go = (p) => {
     setDrawerOpen(false);
@@ -43,7 +44,9 @@ export default function Navbar({ route, navigate, account }) {
           </nav>
 
           <div className="nav-actions">
-            {user ? (
+            {!accountLoaded ? (
+              <span style={{ color: 'var(--text-dim)', fontSize: '0.84rem', padding: '0 8px' }}>…</span>
+            ) : user ? (
               <>
                 <button
                   type="button"
@@ -98,8 +101,14 @@ export default function Navbar({ route, navigate, account }) {
             { path: '/faq', label: 'FAQ' },
             { path: '/purchase', label: 'Purchase Android (₹399)' },
             { path: '/download', label: 'Download Center' },
-            { path: user ? '/account' : '/login', label: user ? 'My Account' : 'Login' },
-            ...(!user ? [{ path: '/register', label: 'Create New Account' }] : []),
+            ...(user
+              ? [{ path: '/account', label: `My Account (${user.name?.split(' ')[0] || 'Profile'})` }]
+              : accountLoaded
+                ? [
+                    { path: '/login', label: 'Login' },
+                    { path: '/register', label: 'Create New Account' },
+                  ]
+                : []),
           ].map((item) => (
             <button
               key={item.path}
@@ -118,11 +127,20 @@ export default function Navbar({ route, navigate, account }) {
         {[
           { path: '/', label: 'Home', Icon: Home },
           { path: '/features', label: 'Features', Icon: Cpu },
-          { path: '/purchase', label: 'Buy', Icon: ShoppingBag },
+          user && hasAndroid
+            ? { path: '/download', label: 'Download', Icon: Download }
+            : { path: '/purchase', label: 'Buy', Icon: ShoppingBag },
           { path: '/support', label: 'Support', Icon: HelpCircle },
-          { path: user ? '/account' : '/login', label: 'Account', Icon: User },
+          {
+            path: user || !accountLoaded ? '/account' : '/login',
+            label: user ? 'Account' : 'Login',
+            Icon: User,
+          },
         ].map(({ path, label, Icon }) => {
-          const active = route === path || (path === '/purchase' && route === '/platforms');
+          const active =
+            route === path ||
+            (path === '/purchase' && route === '/platforms') ||
+            (path === '/account' && route === '/download' && !hasAndroid);
           return (
             <button
               key={path}

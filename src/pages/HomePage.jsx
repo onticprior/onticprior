@@ -21,7 +21,7 @@ import { FEATURES } from '../data/content.js';
 
 const ICON_MAP = { Mic, Layers: Settings2, Brain: Cpu, Database, ShieldCheck, Globe };
 
-export default function HomePage({ navigate, products, account }) {
+export default function HomePage({ navigate, products, account, accountLoaded = true }) {
   const androidProduct = products.find((p) => p.id === 'android');
   const hasAndroid = account?.entitlements?.some((e) => e.productId === 'android' && e.status === 'active');
 
@@ -55,7 +55,7 @@ export default function HomePage({ navigate, products, account }) {
                   Explore Features
                 </button>
               </div>
-              {!account?.user && (
+              {accountLoaded && !account?.user && (
                 <div className="hero-auth-row">
                   <button
                     type="button"

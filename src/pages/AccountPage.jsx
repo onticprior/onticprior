@@ -8,7 +8,7 @@ export default function AccountPage({ account, accountLoaded = true, navigate, o
 
   useEffect(() => {
     if (accountLoaded && !user) {
-      navigate('/login?returnTo=/account');
+      navigate('/login?returnTo=/account', { replace: true });
     }
   }, [accountLoaded, user, navigate]);
 

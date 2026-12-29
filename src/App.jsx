@@ -71,6 +71,22 @@ function withBase(path) {
   return `${BASE_PREFIX}${clean}`;
 }
 
+function safePostAuthPath(raw) {
+  const s = String(raw || '').trim();
+  if (!s.startsWith('/') || s.startsWith('//')) return '/download';
+  const pathname = s.split('?')[0].replace(/\/+$/, '') || '/';
+  if (
+    pathname === '/' ||
+    pathname === '/account' ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password'
+  ) {
+    return '/download';
+  }
+  return s;
+}
+
 export default function App() {
   const [fullPath, setFullPath] = useState(stripBase(window.location.pathname) + window.location.search);
   const [siteConfig, setSiteConfig] = useState(null);
@@ -81,17 +97,33 @@ export default function App() {
   const route = fullPath.split('?')[0] || '/';
   const params = new URLSearchParams(fullPath.split('?')[1] || '');
 
-  const navigate = useCallback((to) => {
-    window.history.pushState({}, '', withBase(to));
+  const navigate = useCallback((to, options = {}) => {
+    const targetUrl = withBase(to);
+    if (options.replace) {
+      window.history.replaceState({}, '', targetUrl);
+    } else {
+      window.history.pushState({}, '', targetUrl);
+    }
     setFullPath(to);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const refreshAccount = useCallback(() => {
-    apiFetch('/api/auth/me')
-      .then((d) => setAccount(d))
-      .catch(() => setAccount(null))
-      .finally(() => setAccountLoaded(true));
+  const handleAccountUpdated = useCallback((nextAccount) => {
+    setAccount(nextAccount);
+    setAccountLoaded(true);
+  }, []);
+
+  const refreshAccount = useCallback(async () => {
+    try {
+      const d = await apiFetch('/api/auth/me');
+      setAccount(d);
+      return d;
+    } catch {
+      setAccount(null);
+      return null;
+    } finally {
+      setAccountLoaded(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -111,7 +143,8 @@ export default function App() {
   const handleLogout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setAccount(null);
-    navigate('/');
+    setAccountLoaded(true);
+    navigate('/login', { replace: true });
   };
 
   let content;
@@ -141,9 +174,12 @@ export default function App() {
       content = (
         <LoginPage
           siteConfig={siteConfig}
+          account={account}
+          accountLoaded={accountLoaded}
+          oauthError={params.get('error') || ''}
           navigate={navigate}
-          onAccountUpdated={setAccount}
-          returnTo={params.get('returnTo') || '/account'}
+          onAccountUpdated={handleAccountUpdated}
+          returnTo={safePostAuthPath(params.get('returnTo') || params.get('return_to'))}
         />
       );
       break;
@@ -151,9 +187,11 @@ export default function App() {
       content = (
         <RegisterPage
           siteConfig={siteConfig}
+          account={account}
+          accountLoaded={accountLoaded}
           navigate={navigate}
-          onAccountUpdated={setAccount}
-          returnTo={params.get('returnTo') || '/account'}
+          onAccountUpdated={handleAccountUpdated}
+          returnTo={safePostAuthPath(params.get('returnTo') || params.get('return_to'))}
         />
       );
       break;
@@ -165,9 +203,10 @@ export default function App() {
         <PurchasePage
           products={products}
           account={account}
+          accountLoaded={accountLoaded}
           siteConfig={siteConfig}
           navigate={navigate}
-          onAccountUpdated={setAccount}
+          onAccountUpdated={handleAccountUpdated}
         />
       );
       break;
@@ -175,6 +214,7 @@ export default function App() {
       content = (
         <DownloadCenterPage
           account={account}
+          accountLoaded={accountLoaded}
           navigate={navigate}
           onRefreshAccount={refreshAccount}
         />
@@ -193,14 +233,14 @@ export default function App() {
       content = <RefundPolicyPage siteConfig={siteConfig} />;
       break;
     default:
-      content = <HomePage navigate={navigate} products={products} account={account} />;
+      content = <HomePage navigate={navigate} products={products} account={account} accountLoaded={accountLoaded} />;
       break;
   }
 
   return (
     <div className="app-shell">
       <div className="bg-grid-overlay" />
-      <Navbar route={route} navigate={navigate} account={account} />
+      <Navbar route={route} navigate={navigate} account={account} accountLoaded={accountLoaded} />
       <main className="page-content">{content}</main>
       <Footer navigate={navigate} siteConfig={siteConfig} />
     </div>

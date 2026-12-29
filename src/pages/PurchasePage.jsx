@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Smartphone, Check, ShieldCheck, ArrowRight, Lock } from 'lucide-react';
 import { apiFetch, loadRazorpayScript } from '../api.js';
 
-export default function PurchasePage({ products, account, siteConfig, navigate, onAccountUpdated }) {
+export default function PurchasePage({ products, account, accountLoaded = true, siteConfig, navigate, onAccountUpdated }) {
   const android = products.find((p) => p.id === 'android');
   const alreadyOwned = account?.entitlements?.some((e) => e.productId === 'android' && e.status === 'active');
   const user = account?.user;
@@ -136,6 +136,10 @@ export default function PurchasePage({ products, account, siteConfig, navigate, 
                 Go to Download Center <ArrowRight size={17} />
               </button>
             </div>
+          ) : !accountLoaded ? (
+            <button type="button" className="btn-primary" style={{ width: '100%' }} disabled>
+              Checking your session…
+            </button>
           ) : !user ? (
             <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={() => navigate('/login?returnTo=/purchase')}>
               <Lock size={17} />
